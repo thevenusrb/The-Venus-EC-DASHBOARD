@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Venus Earth Creation – Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ===== THEME (edit colours here) ===== */
+:root{--navy:#0f1f3d;--acc:#c9a24b;--teal:#1f9d95;--bg:#f3f5f9;--card:#fff;--tx:#17233b;--mu:#6b7690;--ln:#e3e8f0;--ok:#1f9d5b;--warn:#d98b1c;--bad:#d1453b;--sh:0 4px 18px rgba(15,31,61,.08)}
+[data-theme=dark]{--bg:#0a1427;--card:#13213d;--tx:#e9eef8;--mu:#93a1bd;--ln:#22345a;--sh:0 4px 18px rgba(0,0,0,.4)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Poppins,Inter,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+/* layout */
+#side{position:fixed;inset:0 auto 0 0;width:250px;background:var(--navy);color:#cdd6e8;padding:16px 12px;transition:.2s;z-index:30;display:flex;flex-direction:column;gap:4px;overflow:auto}
+#side .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px;color:#fff;font-weight:600;line-height:1.2}
+#side .brand img{width:38px;height:38px;border-radius:10px;object-fit:contain;background:#fff2}
+#side a{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:10px;cursor:pointer;color:inherit;text-decoration:none;white-space:nowrap}
+#side a:hover{background:#ffffff14}#side a.on{background:var(--acc);color:#14213d;font-weight:500}
+body.col #side{width:68px}body.col #side span,body.col #side .bt{display:none}
+#wrap{margin-left:250px;transition:.2s}body.col #wrap{margin-left:68px}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:12px;padding:10px 20px}
+header input{flex:1;max-width:380px;padding:9px 14px;border:1px solid var(--ln);border-radius:999px;background:var(--bg)}
+.ib{border:1px solid var(--ln);background:var(--card);border-radius:10px;padding:8px 11px;cursor:pointer}
+.av{width:36px;height:36px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-weight:600;color:#14213d}
+main{padding:22px;max-width:1300px}
+h2{font-size:20px;margin-bottom:14px;font-weight:600}h3{margin-bottom:10px;font-size:16px}
+/* components */
+.card{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:16px}
+.grid{display:grid;gap:14px}.k6{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}.c3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.c2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.kpi small{color:var(--mu)}.kpi b{display:block;font-size:22px;margin-top:4px}
+.btn{border:1px solid var(--ln);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;transition:.15s}.btn:hover{border-color:var(--teal)}
+.pri{background:var(--navy);color:#fff;border-color:var(--navy)}[data-theme=dark] .pri{background:var(--acc);color:#14213d;border-color:var(--acc)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.bar>.sp{flex:1}
+.bar input,.bar select,form input,form select,form textarea{padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--card);width:100%}
+.bar input,.bar select{width:auto}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:10px;text-align:left;border-bottom:1px solid var(--ln);white-space:nowrap}th{color:var(--mu);font-weight:500;font-size:12px}
+.bd{padding:3px 10px;border-radius:999px;font-size:12px;background:var(--ln)}
+.Paid,.Won,.Completed,.Active{background:#1f9d5b22;color:var(--ok)}.Pending,.Contacted,.Review,.Proposal{background:#d98b1c22;color:var(--warn)}.Overdue,.Lost,.Inactive{background:#d1453b22;color:var(--bad)}.New,.Planning{background:#1f9d9522;color:var(--teal)}
+.prog{height:8px;background:var(--ln);border-radius:9px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--acc))}
+ul.l{list-style:none;padding:0}ul.l li{padding:8px 0;border-bottom:1px solid var(--ln);display:flex;justify-content:space-between;gap:8px}
+.kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto}
+.col1{background:var(--bg);border-radius:12px;padding:10px;min-height:200px}.kc{background:var(--card);border-radius:10px;padding:10px;margin-top:8px;cursor:grab;box-shadow:var(--sh)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.tabs .btn.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.pimg{height:110px;border-radius:10px;background:var(--bg) center/cover;display:grid;place-items:center;color:var(--mu);margin-bottom:8px}
+/* modal + toast */
+#modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:50;padding:14px}#modal.on{display:grid}
+#mb{background:var(--card);border-radius:16px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto;animation:pop .18s}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+form label,#mb label{display:block;font-size:12px;color:var(--mu);margin-bottom:10px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:6px}
+#toast{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:60}#toast div{background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;border-left:4px solid var(--acc);animation:pop .2s}
+@media(max-width:800px){#side{transform:translateX(-100%)}body.mo #side{transform:none;width:250px}#wrap,body.col #wrap{margin-left:0}main{padding:14px}.g2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{#side,header{display:none}}
+</style>
+</head>
+<body>
+<aside id="side"></aside>
+<div id="wrap">
+ <header>
+  <button class="ib" onclick="toggleSide()" aria-label="Menu">☰</button>
+  <input id="q" placeholder="Search leads, projects, products…" oninput="UI.q=this.value.toLowerCase();go(cur,1)">
+  <span class="sp" style="flex:1"></span>
+  <button class="ib" onclick="notif()" aria-label="Notifications">🔔 <b id="nc"></b></button>
+  <button class="ib" onclick="toggleTheme()" aria-label="Dark mode">🌓</button>
+  <div class="av" title="Admin">A</div>
+ </header>
+ <main id="main"></main>
+</div>
+<div id="modal" onclick="if(event.target==this)closeM()"><div id="mb"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const dmy=d=>d?d.split('-').reverse().join('-'):'-';           // stored YYYY-MM-DD, shown DD-MM-YYYY
+const dd=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const today=()=>dd(0);
+const uid=()=>Date.now()+Math.floor(Math.random()*999);
+const badge=s=>`<span class="bd ${String(s).split(' ')[0]}">${esc(s)}</span>`;
+function toast(m){const t=document.createElement('div');t.textContent=m;$('#toast').append(t);setTimeout(()=>t.remove(),2600)}
+function M(h){$('#mb').innerHTML=h;$('#modal').classList.add('on')}
+function closeM(){$('#modal').classList.remove('on')}
+function confirmDel(msg,fn){M(`<h3>Delete?</h3><p>${esc(msg)}</p><div class="row"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" id="yes">Delete</button></div>`);$('#yes').onclick=()=>{fn();closeM()}}
+const readFile=f=>new Promise(r=>{if(!f||!f.size)return r(null);const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
+
+/* ================= DATA / STORAGE ================= */
+const CATS=['AI Web Design Packages','Digital Services','Pet Products']; // Pet products always LAST
+const SRC=['Instagram','WhatsApp','Referral','Website'];
+const LST=['New','Contacted','Proposal Sent','Won','Lost'];
+const PTYPE=['Website','Landing Page','Dashboard','CRM','ERP'];
+const PST=['Planning','In Progress','Review','Completed'];
+const ECAT=['Software & Tools','Hosting & Domain','Marketing','Salaries','Office','Other'];
+const inv=(n,c,d,desc,amt,g,s)=>({id:uid()+n,no:'VEC-'+String(n).padStart(3,'0'),client:c,date:d,gst:g,status:s,items:[{d:desc,q:1,r:amt}]});
+function seed(){return{
+ set:{name:'The Venus Earth Creation',gst:'22AAAAA0000A1Z5',addr:'Civil Lines, Raipur, Chhattisgarh',phone:'9876543210',logo:'',color:'#c9a24b',theme:'light'},
+ leads:[
+  {id:1,name:'Rohit Sharma',phone:'9812345670',email:'rohit@sharmasweets.in',source:'Instagram',service:'Website',status:'New',follow:dd(0),notes:'Sweet shop, wants online ordering',created:dd(-5)},
+  {id:2,name:'Priya Verma',phone:'9822334455',email:'priya@dentalcare.in',source:'WhatsApp',service:'Landing Page',status:'Contacted',follow:dd(-1),notes:'Dental clinic appointment page',created:dd(-12)},
+  {id:3,name:'Anil Agrawal',phone:'9899001122',email:'anil@agrotraders.in',source:'Referral',service:'ERP',status:'Proposal Sent',follow:dd(2),notes:'Needs stock + billing',created:dd(-20)},
+  {id:4,name:'Neha Tiwari',phone:'9770011223',email:'neha@fitzone.in',source:'Website',service:'CRM',status:'Won',follow:dd(5),notes:'Gym membership CRM',created:dd(-40)},
+  {id:5,name:'Sandeep Yadav',phone:'9754433221',email:'sandeep@coaching.in',source:'Instagram',service:'Dashboard',status:'Lost',follow:dd(-8),notes:'Budget issue',created:dd(-50)},
+  {id:6,name:'Kavita Joshi',phone:'9800112233',email:'kavita@boutique.in',source:'WhatsApp',service:'Website',status:'Contacted',follow:dd(1),notes:'Boutique catalogue site',created:dd(-3)}],
+ clients:[{id:1,name:'Neha Tiwari',phone:'9770011223',email:'neha@fitzone.in'},{id:2,name:'Dr. Mehta Clinic',phone:'9811122233',email:'mehta@clinic.in'},{id:3,name:'Shree Agro',phone:'9877766655',email:'info@shreeagro.in'}],
+ projects:[
+  {id:1,client:'Neha Tiwari',type:'CRM',start:dd(-30),deadline:dd(10),progress:60,budget:45000,status:'In Progress',tasks:[{t:'Requirement doc',d:1},{t:'UI design',d:1},{t:'Member module',d:0},{t:'Testing',d:0}]},
+  {id:2,client:'Dr. Mehta Clinic',type:'Website',start:dd(-20),deadline:dd(5),progress:80,budget:25000,status:'Review',tasks:[{t:'Home page',d:1},{t:'Booking form',d:1},{t:'SEO setup',d:0}]},
+  {id:3,client:'Shree Agro',type:'ERP',start:dd(-10),deadline:dd(40),progress:20,budget:90000,status:'Planning',tasks:[{t:'Inventory design',d:0},{t:'Billing module',d:0}]},
+  {id:4,client:'Sharma Sweets',type:'Landing Page',start:dd(-60),deadline:dd(-15),progress:100,budget:12000,status:'Completed',tasks:[]}],
+ invoices:[inv(1,'Sharma Sweets',dd(-150),'Landing page',12000,18,'Paid'),inv(2,'Dr. Mehta Clinic',dd(-120),'Website advance',12500,18,'Paid'),inv(3,'Neha Tiwari',dd(-90),'CRM advance',20000,18,'Paid'),inv(4,'Shree Agro',dd(-60),'ERP advance',30000,18,'Paid'),inv(5,'Neha Tiwari',dd(-30),'CRM milestone 2',15000,18,'Paid'),inv(6,'Dr. Mehta Clinic',dd(-10),'Website balance',12500,18,'Pending'),inv(7,'Shree Agro',dd(-45),'ERP milestone',25000,18,'Overdue')],
+ expenses:[{id:1,cat:'Hosting & Domain',amt:3500,date:dd(-40),note:'Domain + hosting'},{id:2,cat:'Software & Tools',amt:2400,date:dd(-30),note:'Design tools'},{id:3,cat:'Marketing',amt:5000,date:dd(-20),note:'Instagram ads'},{id:4,cat:'Office',amt:1800,date:dd(-10),note:'Internet bill'},{id:5,cat:'Salaries',amt:15000,date:dd(-5),note:'Freelance developer'}],
+ products:[
+  {id:1,name:'Starter Website Package',cat:CATS[0],price:15000,stock:99,desc:'5-page AI-designed business site',img:'',status:'Active'},
+  {id:2,name:'CRM + ERP Package',cat:CATS[0],price:75000,stock:99,desc:'Custom CRM with invoicing',img:'',status:'Active'},
+  {id:3,name:'Logo & Branding Kit',cat:CATS[1],price:6000,stock:50,desc:'Logo, palette, social kit',img:'',status:'Active'},
+  {id:4,name:'Dog Ear Muff',cat:CATS[2],price:899,stock:4,desc:'Noise protection ear muff for dogs',img:'',status:'Active'},
+  {id:5,name:'Pet Grooming Brush',cat:CATS[2],price:349,stock:25,desc:'Soft bristle brush',img:'',status:'Inactive'}],
+ log:['Dashboard ready – sample data loaded']}}
+let S;
+try{S=JSON.parse(localStorage.getItem('vec'))}catch(e){S=null}
+if(!S||!S.leads)S=seed();
+function save(){try{localStorage.setItem('vec',JSON.stringify(S))}catch(e){toast('Storage full or blocked')}}
+function log(m){S.log.unshift(dmy(today())+': '+m);S.log=S.log.slice(0,8)}
+const UI={q:'',lv:'table',ls:'',lo:'name',pv:'grid',pc:'',tab:'inv',rp:'revenue',from:'',to:'',sel:{}};
+const itot=i=>i.items.reduce((a,x)=>a+x.q*x.r,0)*(1+i.gst/100);
+
+/* ================= GENERIC FORM ================= */
+function form(title,fields,v,cb){
+ v=v||{};
+ M(`<h3>${title}</h3><form id="f" onsubmit="return false">${fields.map(f=>`<label>${f.l}${f.t=='select'?`<select name="${f.k}">${f.o.map(o=>`<option ${o==v[f.k]?'selected':''}>${esc(o)}</option>`).join('')}</select>`:f.t=='textarea'?`<textarea name="${f.k}" rows="3">${esc(v[f.k])}</textarea>`:f.t=='file'?`<input type="file" name="${f.k}" accept="image/*">`:`<input name="${f.k}" type="${f.t||'text'}" value="${esc(v[f.k])}" ${f.r?'required':''} ${f.t=='number'?'min="0"':''}>`}</label>`).join('')}
+ <div class="row"><button type="button" class="btn" onclick="closeM()">Cancel</button><button type="button" class="btn pri" id="ok">Save</button></div></form>`);
+ $('#ok').onclick=async()=>{
+  const fm=$('#f');if(!fm.reportValidity())return;
+  const d={};for(const f of fields){const el=fm.elements[f.k];d[f.k]=f.t=='file'?await readFile(el.files[0]):f.t=='number'?Number(el.value||0):el.value.trim()}
+  if(d.phone&&!/^\d{10}$/.test(d.phone.replace(/\D/g,'').slice(-10))){return toast('Enter a valid 10-digit phone number')}
+  if(d.email&&!/^\S+@\S+\.\S+$/.test(d.email)){return toast('Enter a valid email address')}
+  cb(d);save();closeM();go(cur,1)}
+}
+
+/* ================= NAV / ROUTER ================= */
+const NAV=[['dash','📊','Dashboard'],['crm','👥','CRM'],['proj','🧩','Projects'],['erp','🧾','ERP'],['prod','📦','Products'],['rep','📈','Reports'],['set','⚙️','Settings']];
+let cur='dash',charts=[];
+function side(){$('#side').innerHTML=`<div class="brand"><img src="${S.set.logo||'Logo.png'}" alt="" onerror="this.style.visibility='hidden'"><div class="bt">${esc(S.set.name)}</div></div>`+NAV.map(n=>`<a class="${n[0]==cur?'on':''}" onclick="go('${n[0]}')"><span style="font-size:18px">${n[1]}</span><span>${n[2]}</span></a>`).join('')}
+function go(p,keep){cur=p;document.body.classList.remove('mo');charts.forEach(c=>c.destroy());charts=[];side();$('#main').innerHTML=PAGES[p]();(POST[p]||(()=>{}))();
+ const n=notes().length;$('#nc').textContent=n||'';if(!keep)scrollTo(0,0)}
+function toggleSide(){innerWidth<800?document.body.classList.toggle('mo'):document.body.classList.toggle('col')}
+function toggleTheme(){S.set.theme=S.set.theme=='dark'?'light':'dark';applyTheme();save();go(cur,1)}
+function applyTheme(){document.documentElement.dataset.theme=S.set.theme;document.documentElement.style.setProperty('--acc',S.set.color)}
+const notes=()=>[...S.invoices.filter(i=>i.status=='Overdue').map(i=>`Overdue invoice ${i.no} – ${i.client}`),...S.products.filter(p=>p.stock<=5&&p.status=='Active').map(p=>`Low stock: ${p.name} (${p.stock})`),...S.leads.filter(l=>l.follow<=today()&&!['Won','Lost'].includes(l.status)).map(l=>`Follow up: ${l.name}`)];
+function notif(){M(`<h3>Notifications</h3><ul class="l">${notes().map(n=>`<li>${esc(n)}</li>`).join('')||'<li>All clear</li>'}</ul><div class="row"><button class="btn" onclick="closeM()">Close</button></div>`)}
+const match=o=>!UI.q||JSON.stringify(Object.values(o).filter(x=>typeof x!='object'&&!String(x).startsWith('data:'))).toLowerCase().includes(UI.q);
+
+/* ================= DASHBOARD ================= */
+const PAGES={},POST={};
+PAGES.dash=()=>{
+ const paid=S.invoices.filter(i=>i.status=='Paid'),mo=today().slice(0,7);
+ const rev=paid.filter(i=>i.date.slice(0,7)==mo).reduce((a,i)=>a+itot(i),0),pend=S.invoices.filter(i=>i.status!='Paid').reduce((a,i)=>a+itot(i),0);
+ const k=[['Total Leads',S.leads.length],['Active Clients',S.clients.length],['Ongoing Projects',S.projects.filter(p=>p.status!='Completed').length],['Monthly Revenue',inr(rev)],['Pending Payments',inr(pend)],['Products in Stock',S.products.reduce((a,p)=>a+p.stock,0)]];
+ const dl=S.projects.filter(p=>p.status!='Completed').sort((a,b)=>a.deadline>b.deadline?1:-1).slice(0,4);
+ const fu=S.leads.filter(l=>l.follow<=today()&&!['Won','Lost'].includes(l.status));
+ return `<h2>Dashboard Overview</h2><div class="bar"><button class="btn pri" onclick="leadForm()">+ Add Lead</button><button class="btn pri" onclick="projForm()">+ New Project</button><button class="btn pri" onclick="invForm()">+ Create Invoice</button><button class="btn pri" onclick="prodForm()">+ Add Product</button></div>
+ <div class="grid k6">${k.map(x=>`<div class="card kpi"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div><br>
+ <div class="grid c3"><div class="card"><h3>Monthly Revenue</h3><canvas id="c1"></canvas></div><div class="card"><h3>Leads by Source</h3><canvas id="c2"></canvas></div><div class="card"><h3>Project Status</h3><canvas id="c3"></canvas></div></div><br>
+ <div class="grid c3"><div class="card"><h3>Recent Activity</h3><ul class="l">${S.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>
+ <div class="card"><h3>Upcoming Deadlines</h3><ul class="l">${dl.map(p=>`<li><span>${esc(p.client)} – ${p.type}</span><b>${dmy(p.deadline)}</b></li>`).join('')||'<li>No open projects</li>'}</ul></div>
+ <div class="card"><h3>Today's Follow-ups</h3><ul class="l">${fu.map(l=>`<li><span>${esc(l.name)}</span><a href="${wa(l.phone)}" target="_blank">WhatsApp</a></li>`).join('')||'<li>Nothing due. Good work!</li>'}</ul></div></div>`};
+POST.dash=()=>{
+ const ms=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return d.toISOString().slice(0,7)});
+ const acc=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim(),teal='#1f9d95',navy='#3b5b9a';
+ charts.push(new Chart($('#c1'),{type:'line',data:{labels:ms.map(m=>new Date(m+'-02').toLocaleString('en-IN',{month:'short'})),datasets:[{label:'Revenue ₹',data:ms.map(m=>Math.round(S.invoices.filter(i=>i.status=='Paid'&&i.date.slice(0,7)==m).reduce((a,i)=>a+itot(i),0))),borderColor:acc,backgroundColor:acc+'33',fill:true,tension:.35}]},options:{plugins:{legend:{display:false}}}}));
+ charts.push(new Chart($('#c2'),{type:'doughnut',data:{labels:SRC,datasets:[{data:SRC.map(s=>S.leads.filter(l=>l.source==s).length),backgroundColor:[acc,teal,navy,'#8a94a8']}]}}));
+ charts.push(new Chart($('#c3'),{type:'bar',data:{labels:PST,datasets:[{data:PST.map(s=>S.projects.filter(p=>p.status==s).length),backgroundColor:teal}]},options:{plugins:{legend:{display:false}},scales:{y:{ticks:{stepSize:1}}}}}))};
+
+/* ================= CRM ================= */
+const wa=p=>{const d=String(p).replace(/\D/g,'').slice(-10);return 'https://wa.me/91'+d};
+const LF=[{l:'Name',k:'name',r:1},{l:'Phone',k:'phone',r:1},{l:'Email',k:'email',t:'email'},{l:'Source',k:'source',t:'select',o:SRC},{l:'Service Interested',k:'service',t:'select',o:PTYPE},{l:'Status',k:'status',t:'select',o:LST},{l:'Follow-up Date',k:'follow',t:'date'},{l:'Notes',k:'notes',t:'textarea'}];
+function leadForm(id){const l=S.leads.find(x=>x.id==id);form(l?'Edit lead':'Add lead',LF,l,d=>{if(l){Object.assign(l,d);log('Lead updated: '+d.name)}else{S.leads.push({id:uid(),created:today(),...d});log('New lead: '+d.name)}toast('Lead saved')})}
+function delLead(id){const l=S.leads.find(x=>x.id==id);confirmDel('Delete lead '+l.name+'?',()=>{S.leads=S.leads.filter(x=>x.id!=id);save();log('Lead deleted');go(cur,1);toast('Lead deleted')})}
+function toClient(id){const l=S.leads.find(x=>x.id==id);if(S.clients.some(c=>c.name==l.name))return toast('Already a client');S.clients.push({id:uid(),name:l.name,phone:l.phone,email:l.email});l.status='Won';log('Converted to client: '+l.name);save();go(cur,1);toast(l.name+' is now a client')}
+function moveLead(e,st){e.preventDefault();const l=S.leads.find(x=>x.id==e.dataTransfer.getData('t'));if(l){l.status=st;save();go(cur,1)}}
+PAGES.crm=()=>{
+ let L=S.leads.filter(l=>match(l)&&(!UI.ls||l.status==UI.ls)).sort((a,b)=>String(a[UI.lo]).localeCompare(String(b[UI.lo])));
+ const acts=l=>`<a class="btn" href="${wa(l.phone)}" target="_blank" title="WhatsApp">💬</a> <button class="btn" onclick="leadForm(${l.id})">✏️</button> <button class="btn" onclick="delLead(${l.id})">🗑️</button> ${l.status!='Won'?`<button class="btn" onclick="toClient(${l.id})">Convert to Client</button>`:''}`;
+ return `<h2>CRM – Leads & Clients</h2><div class="bar"><button class="btn pri" onclick="leadForm()">+ Add Lead</button>
+ <select onchange="UI.ls=this.value;go('crm',1)"><option value="">All status</option>${LST.map(s=>`<option ${UI.ls==s?'selected':''}>${s}</option>`).join('')}</select>
+ <select onchange="UI.lo=this.value;go('crm',1)">${[['name','Sort: Name'],['follow','Sort: Follow-up'],['status','Sort: Status'],['created','Sort: Newest']].map(o=>`<option value="${o[0]}" ${UI.lo==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+ <span class="sp"></span><button class="btn ${UI.lv=='table'?'on':''}" onclick="UI.lv='table';go('crm',1)">Table</button><button class="btn" onclick="UI.lv='kanban';go('crm',1)">Kanban</button></div>`+
+ (UI.lv=='table'?`<div class="card tw"><table><tr><th>Name</th><th>Phone</th><th>Email</th><th>Source</th><th>Service</th><th>Status</th><th>Follow-up</th><th>Notes</th><th></th></tr>${L.map(l=>`<tr><td>${esc(l.name)}</td><td>${esc(l.phone)}</td><td>${esc(l.email)}</td><td>${l.source}</td><td>${l.service}</td><td>${badge(l.status)}</td><td>${dmy(l.follow)}</td><td>${esc(l.notes).slice(0,30)}</td><td>${acts(l)}</td></tr>`).join('')||'<tr><td colspan=9>No leads found. Add your first lead.</td></tr>'}</table></div>`
+ :`<div class="kan">${LST.map(s=>`<div class="col1" ondragover="event.preventDefault()" ondrop="moveLead(event,'${s}')"><b>${s}</b> ${badge(L.filter(l=>l.status==s).length)}${L.filter(l=>l.status==s).map(l=>`<div class="kc" draggable="true" ondragstart="event.dataTransfer.setData('t',${l.id})"><b>${esc(l.name)}</b><br><small>${l.service} · ${l.source}</small><div style="margin-top:6px"><a href="${wa(l.phone)}" target="_blank">💬</a> <a href="#" onclick="leadForm(${l.id});return false">✏️</a></div></div>`).join('')}</div>`).join('')}</div>`)+
+ `<br><div class="card"><h3>Clients (${S.clients.length})</h3><ul class="l">${S.clients.map(c=>`<li><span>${esc(c.name)} · ${esc(c.phone)}</span><span>${esc(c.email)}</span></li>`).join('')}</ul></div>`};
+
+/* ================= PROJECTS ================= */
+const PF=[{l:'Client',k:'client',r:1},{l:'Project Type',k:'type',t:'select',o:PTYPE},{l:'Start Date',k:'start',t:'date'},{l:'Deadline',k:'deadline',t:'date'},{l:'Progress % (used when no tasks)',k:'progress',t:'number'},{l:'Budget (₹)',k:'budget',t:'number'},{l:'Status',k:'status',t:'select',o:PST}];
+function projForm(id){const p=S.projects.find(x=>x.id==id);form(p?'Edit project':'New project',PF,p,d=>{d.progress=Math.min(100,d.progress);if(p)Object.assign(p,d);else S.projects.push({id:uid(),tasks:[],...d});log('Project saved: '+d.client);toast('Project saved')})}
+function delProj(id){confirmDel('Delete this project?',()=>{S.projects=S.projects.filter(x=>x.id!=id);save();go(cur,1);toast('Project deleted')})}
+function tgl(p,i){const t=S.projects.find(x=>x.id==p).tasks[i];t.d=t.d?0:1;save();go(cur,1)}
+function addTask(p,el){const v=el.value.trim();if(!v)return toast('Type a task first');S.projects.find(x=>x.id==p).tasks.push({t:v,d:0});save();go(cur,1)}
+const pct=p=>p.tasks.length?Math.round(p.tasks.filter(t=>t.d).length/p.tasks.length*100):p.progress;
+PAGES.proj=()=>`<h2>Projects – AI Web Designing</h2><div class="bar"><button class="btn pri" onclick="projForm()">+ New Project</button></div><div class="grid c3">${S.projects.filter(match).map(p=>`<div class="card"><div style="display:flex;justify-content:space-between"><b>${esc(p.client)}</b>${badge(p.status)}</div><small>${p.type} · ${dmy(p.start)} → ${dmy(p.deadline)}</small><div class="prog"><i style="width:${pct(p)}%"></i></div><small>${pct(p)}% done · Budget ${inr(p.budget)}</small>
+ <ul class="l" style="margin-top:8px">${p.tasks.map((t,i)=>`<li><label><input type="checkbox" ${t.d?'checked':''} onchange="tgl(${p.id},${i})"> ${esc(t.t)}</label></li>`).join('')}</ul>
+ <div class="bar" style="margin:8px 0 0"><input placeholder="New task" style="flex:1" onkeydown="if(event.key=='Enter')addTask(${p.id},this)"><button class="btn" onclick="addTask(${p.id},this.previousElementSibling)">Add</button></div>
+ <div class="row"><button class="btn" onclick="projForm(${p.id})">Edit</button><button class="btn" onclick="delProj(${p.id})">Delete</button></div></div>`).join('')||'<p>No projects yet.</p>'}</div>`;
+
+/* ================= ERP ================= */
+function invForm(id){
+ const i=S.invoices.find(x=>x.id==id)||{client:'',date:today(),gst:18,status:'Pending',items:[{d:'',q:1,r:0}]};
+ M(`<h3>${id?'Edit':'Create'} invoice</h3><label>Client<input id="ic" list="cl" value="${esc(i.client)}"></label><datalist id="cl">${S.clients.map(c=>`<option>${esc(c.name)}</option>`).join('')}</datalist>
+ <div class="g2"><label>Date<input type="date" id="idt" value="${i.date}"></label><label>GST %<select id="ig" onchange="calc()">${[0,5,12,18,28].map(g=>`<option ${g==i.gst?'selected':''}>${g}</option>`).join('')}</select></label></div>
+ <div class="g3"><small>Item</small><small>Qty</small><small>Rate ₹</small></div><div id="its">${i.items.map(itRow).join('')}</div>
+ <button type="button" class="btn" onclick="$('#its').insertAdjacentHTML('beforeend',itRow({d:'',q:1,r:0}))">+ Add item</button>
+ <label style="margin-top:10px">Status<select id="is">${['Paid','Pending','Overdue'].map(s=>`<option ${s==i.status?'selected':''}>${s}</option>`).join('')}</select></label><h3 id="tot"></h3>
+ <div class="row"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" id="ok">Save invoice</button></div>`);
+ calc();
+ $('#ok').onclick=()=>{const c=$('#ic').value.trim(),items=rows();if(!c)return toast('Client name is required');if(!items.length)return toast('Add at least one item with a name');
+  const d={client:c,date:$('#idt').value||today(),gst:+$('#ig').value,status:$('#is').value,items};
+  if(id)Object.assign(i,d);else{const n=S.invoices.length+1;S.invoices.push({id:uid(),no:'VEC-'+String(n).padStart(3,'0'),...d})}
+  log('Invoice saved for '+c);save();closeM();go(cur,1);toast('Invoice saved')}}
+const itRow=x=>`<div class="g3 it"><input value="${esc(x.d)}" placeholder="Item" oninput="calc()"><input type="number" min="1" value="${x.q}" oninput="calc()"><input type="number" min="0" value="${x.r}" oninput="calc()"></div>`;
+const rows=()=>[...document.querySelectorAll('.it')].map(r=>{const v=r.querySelectorAll('input');return{d:v[0].value.trim(),q:+v[1].value||1,r:+v[2].value||0}}).filter(x=>x.d);
+function calc(){const s=rows().reduce((a,x)=>a+x.q*x.r,0),g=+$('#ig').value;$('#tot').textContent=`Subtotal ${inr(s)} + GST ${inr(s*g/100)} = ${inr(s*(1+g/100))}`}
+function printInv(id){const i=S.invoices.find(x=>x.id==id),s=i.items.reduce((a,x)=>a+x.q*x.r,0),w=window.open('','_blank');
+ w.document.write(`<html><body style="font-family:Poppins,Arial;padding:30px"><h2>${esc(S.set.name)}</h2><p>${esc(S.set.addr)}<br>GSTIN: ${esc(S.set.gst)} · ${esc(S.set.phone)}</p><h3>Invoice ${i.no}</h3><p>Bill to: <b>${esc(i.client)}</b><br>Date: ${dmy(i.date)} · Status: ${i.status}</p><table border="1" cellpadding="8" style="border-collapse:collapse;width:100%"><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${i.items.map(x=>`<tr><td>${esc(x.d)}</td><td>${x.q}</td><td>${inr(x.r)}</td><td>${inr(x.q*x.r)}</td></tr>`).join('')}</table><p>Subtotal: ${inr(s)}<br>GST ${i.gst}%: ${inr(s*i.gst/100)}<br><b>Total: ${inr(itot(i))}</b></p><script>onload=()=>print()<\/script></body></html>`);w.document.close()}
+function delInv(id){confirmDel('Delete this invoice?',()=>{S.invoices=S.invoices.filter(x=>x.id!=id);save();go(cur,1)})}
+function expForm(id){const e=S.expenses.find(x=>x.id==id);form(e?'Edit expense':'Add expense',[{l:'Category',k:'cat',t:'select',o:ECAT},{l:'Amount (₹)',k:'amt',t:'number',r:1},{l:'Date',k:'date',t:'date',r:1},{l:'Note',k:'note'}],e,d=>{if(e)Object.assign(e,d);else S.expenses.push({id:uid(),...d});log('Expense '+inr(d.amt)+' – '+d.cat);toast('Expense saved')})}
+function delExp(id){confirmDel('Delete this expense?',()=>{S.expenses=S.expenses.filter(x=>x.id!=id);save();go(cur,1)})}
+function stock(id,n){const p=S.products.find(x=>x.id==id);p.stock=Math.max(0,p.stock+n);if(p.stock<=5)toast('Low stock: '+p.name);save();go(cur,1)}
+PAGES.erp=()=>{
+ const T=[['inv','Invoices'],['pay','Payments'],['exp','Expenses'],['stk','Inventory']];let b='';
+ if(UI.tab=='inv')b=`<div class="bar"><button class="btn pri" onclick="invForm()">+ Create Invoice</button></div><div class="card tw"><table><tr><th>No.</th><th>Client</th><th>Date</th><th>GST</th><th>Total</th><th>Status</th><th></th></tr>${S.invoices.map(i=>`<tr><td>${i.no}</td><td>${esc(i.client)}</td><td>${dmy(i.date)}</td><td>${i.gst}%</td><td>${inr(itot(i))}</td><td>${badge(i.status)}</td><td><button class="btn" onclick="printInv(${i.id})">Print/PDF</button> <button class="btn" onclick="invForm(${i.id})">✏️</button> <button class="btn" onclick="delInv(${i.id})">🗑️</button></td></tr>`).join('')}</table></div>`;
+ if(UI.tab=='pay')b=`<div class="card tw"><table><tr><th>Invoice</th><th>Client</th><th>Date</th><th>Received</th></tr>${S.invoices.filter(i=>i.status=='Paid').map(i=>`<tr><td>${i.no}</td><td>${esc(i.client)}</td><td>${dmy(i.date)}</td><td>${inr(itot(i))}</td></tr>`).join('')}</table></div>`;
+ if(UI.tab=='exp')b=`<div class="bar"><button class="btn pri" onclick="expForm()">+ Add Expense</button><b>Total: ${inr(S.expenses.reduce((a,e)=>a+e.amt,0))}</b></div><div class="card tw"><table><tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th></th></tr>${S.expenses.map(e=>`<tr><td>${dmy(e.date)}</td><td>${e.cat}</td><td>${esc(e.note)}</td><td>${inr(e.amt)}</td><td><button class="btn" onclick="expForm(${e.id})">✏️</button> <button class="btn" onclick="delExp(${e.id})">🗑️</button></td></tr>`).join('')}</table></div>`;
+ if(UI.tab=='stk')b=`<div class="card tw"><table><tr><th>Product</th><th>Category</th><th>Stock</th><th>Alert</th><th>Stock in/out</th></tr>${sortP(S.products).map(p=>`<tr><td>${esc(p.name)}</td><td>${p.cat}</td><td>${p.stock}</td><td>${p.stock<=5?'<span class="bd Overdue">Low stock</span>':'OK'}</td><td><button class="btn" onclick="stock(${p.id},-1)">−</button> <button class="btn" onclick="stock(${p.id},1)">+</button> <button class="btn" onclick="stock(${p.id},10)">+10</button></td></tr>`).join('')}</table></div>`;
+ return `<h2>ERP</h2><div class="tabs">${T.map(t=>`<button class="btn ${UI.tab==t[0]?'on':''}" onclick="UI.tab='${t[0]}';go('erp',1)">${t[1]}</button>`).join('')}</div>`+b};
+
+/* ================= PRODUCTS ================= */
+const sortP=a=>[...a].sort((x,y)=>CATS.indexOf(x.cat)-CATS.indexOf(y.cat)||x.name.localeCompare(y.name)); // pet products last
+function prodForm(id){const p=S.products.find(x=>x.id==id);form(p?'Edit product':'Add product',[{l:'Name',k:'name',r:1},{l:'Category',k:'cat',t:'select',o:CATS},{l:'Price (₹)',k:'price',t:'number',r:1},{l:'Stock',k:'stock',t:'number'},{l:'Description',k:'desc',t:'textarea'},{l:'Image',k:'img',t:'file'},{l:'Status',k:'status',t:'select',o:['Active','Inactive']}],p,d=>{d.img=d.img||(p?p.img:'');if(p)Object.assign(p,d);else S.products.push({id:uid(),...d});log('Product saved: '+d.name);toast('Product saved')})}
+function delProd(id){confirmDel('Delete this product?',()=>{S.products=S.products.filter(x=>x.id!=id);save();go(cur,1);toast('Product deleted')})}
+function bulk(st){const ids=Object.keys(UI.sel).filter(k=>UI.sel[k]);if(!ids.length)return toast('Select products first');S.products.forEach(p=>{if(ids.includes(String(p.id)))p.status=st});UI.sel={};save();go(cur,1);toast(ids.length+' product(s) '+st.toLowerCase())}
+PAGES.prod=()=>{
+ const P=sortP(S.products.filter(p=>match(p)&&(!UI.pc||p.cat==UI.pc))),ck=p=>`<input type="checkbox" ${UI.sel[p.id]?'checked':''} onchange="UI.sel[${p.id}]=this.checked">`;
+ return `<h2>Product Update Panel</h2><div class="bar"><button class="btn pri" onclick="prodForm()">+ Add Product</button><select onchange="UI.pc=this.value;go('prod',1)"><option value="">All categories</option>${CATS.map(c=>`<option ${UI.pc==c?'selected':''}>${c}</option>`).join('')}</select><button class="btn" onclick="bulk('Active')">Activate selected</button><button class="btn" onclick="bulk('Inactive')">Deactivate selected</button><span class="sp"></span><button class="btn" onclick="UI.pv='grid';go('prod',1)">Grid</button><button class="btn" onclick="UI.pv='table';go('prod',1)">Table</button></div>`+
+ (UI.pv=='grid'?`<div class="grid c3">${P.map(p=>`<div class="card"><div class="pimg" style="${p.img?`background-image:url(${p.img})`:''}">${p.img?'':'No image'}</div><div style="display:flex;justify-content:space-between">${ck(p)}<b>${esc(p.name)}</b>${badge(p.status)}</div><small>${p.cat}</small><p>${esc(p.desc)}</p><b>${inr(p.price)}</b> · Stock ${p.stock}<div class="row"><button class="btn" onclick="prodForm(${p.id})">Edit</button><button class="btn" onclick="delProd(${p.id})">Delete</button></div></div>`).join('')}</div>`
+ :`<div class="card tw"><table><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr>${P.map(p=>`<tr><td>${ck(p)}</td><td>${esc(p.name)}</td><td>${p.cat}</td><td>${inr(p.price)}</td><td>${p.stock}</td><td>${badge(p.status)}</td><td><button class="btn" onclick="prodForm(${p.id})">✏️</button> <button class="btn" onclick="delProd(${p.id})">🗑️</button></td></tr>`).join('')}</table></div>`)};
+
+/* ================= REPORTS ================= */
+const inR=d=>(!UI.from||d>=UI.from)&&(!UI.to||d<=UI.to);
+function repData(){
+ if(UI.rp=='revenue'){const r=S.invoices.filter(i=>i.status=='Paid'&&inR(i.date));return{h:['Invoice','Client','Date','Amount'],r:r.map(i=>[i.no,i.client,dmy(i.date),Math.round(itot(i))]),t:'Total revenue: '+inr(r.reduce((a,i)=>a+itot(i),0))}}
+ if(UI.rp=='leads'){const r=S.leads.filter(l=>inR(l.created)),w=r.filter(l=>l.status=='Won').length;return{h:['Status','Leads'],r:LST.map(s=>[s,r.filter(l=>l.status==s).length]),t:`Conversion: ${r.length?Math.round(w/r.length*100):0}% (${w} of ${r.length} leads won)`}}
+ const r=S.expenses.filter(e=>inR(e.date));return{h:['Category','Amount'],r:ECAT.map(c=>[c,r.filter(e=>e.cat==c).reduce((a,e)=>a+e.amt,0)]),t:'Total expenses: '+inr(r.reduce((a,e)=>a+e.amt,0))}}
+function csv(){const d=repData(),t=[d.h,...d.r].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');dl(t,UI.rp+'-report.csv','text/csv')}
+function dl(t,n,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click();toast('Downloaded '+n)}
+PAGES.rep=()=>{const d=repData();return `<h2>Reports</h2><div class="bar"><select onchange="UI.rp=this.value;go('rep',1)">${[['revenue','Revenue report'],['leads','Lead conversion report'],['exp','Expense report']].map(o=>`<option value="${o[0]}" ${UI.rp==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>From <input type="date" value="${UI.from}" onchange="UI.from=this.value;go('rep',1)"> To <input type="date" value="${UI.to}" onchange="UI.to=this.value;go('rep',1)"><span class="sp"></span><button class="btn pri" onclick="csv()">Export CSV</button></div><div class="card tw"><table><tr>${d.h.map(h=>`<th>${h}</th>`).join('')}</tr>${d.r.map(r=>`<tr>${r.map((c,i)=>`<td>${typeof c=='number'&&i==r.length-1&&UI.rp!='leads'?inr(c):esc(c)}</td>`).join('')}</tr>`).join('')||'<tr><td>No data in this range</td></tr>'}</table><h3 style="margin-top:12px">${d.t}</h3></div>`};
+
+/* ================= SETTINGS ================= */
+PAGES.set=()=>{const s=S.set;return `<h2>Settings</h2><div class="grid c2"><div class="card"><h3>Business Profile</h3><form onsubmit="return false" id="sf"><label>Business name<input name="name" value="${esc(s.name)}"></label><label>GST No.<input name="gst" value="${esc(s.gst)}"></label><label>Address<textarea name="addr" rows="2">${esc(s.addr)}</textarea></label><label>Phone<input name="phone" value="${esc(s.phone)}"></label><label>Logo (leave empty to use Logo.png)<input type="file" name="logo" accept="image/*"></label><label>Theme colour<input type="color" name="color" value="${s.color}" style="height:40px"></label><div class="row"><button type="button" class="btn pri" onclick="saveSet()">Save settings</button></div></form></div>
+ <div class="card"><h3>Data Backup</h3><p style="margin-bottom:12px;color:var(--mu)">All data lives in this browser. Export a backup regularly.</p><div class="bar"><button class="btn pri" onclick="dl(JSON.stringify(S,null,1),'venus-backup-'+today()+'.json','application/json')">Export JSON</button><label class="btn">Restore JSON<input type="file" accept=".json" hidden onchange="restore(this.files[0])"></label><button class="btn" onclick="confirmDel('Reset everything to sample data?',()=>{S=seed();save();applyTheme();go('set')})">Reset</button></div></div></div>`};
+async function saveSet(){const f=$('#sf').elements,s=S.set;s.name=f.name.value.trim()||s.name;s.gst=f.gst.value;s.addr=f.addr.value;s.phone=f.phone.value;s.color=f.color.value;const lg=await readFile(f.logo.files[0]);if(lg)s.logo=lg;save();applyTheme();go('set',1);toast('Settings saved')}
+function restore(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.leads||!d.set)throw 0;S=d;save();applyTheme();go('dash');toast('Backup restored')}catch(e){toast('Invalid backup file')}};r.readAsText(f)}
+
+/* ================= START ================= */
+applyTheme();go('dash');
+</script>
+</body>
+</html>
